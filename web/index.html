@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Göktürk Yazı Editörü</title>
+<style>
+:root{
+  --bg:#f6f3ee;--panel:#fffdf9;--ink:#25221e;--muted:#6b645a;--line:#d9d2c6;
+  --accent:#8a3b2b;--accent-ink:#fff;--key:#f1ece3;--key-hover:#e7dfd1;--focus:#2f6f9f;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#171512;--panel:#201d19;--ink:#ece6da;--muted:#a79f90;--line:#3a352d;
+    --accent:#d98a73;--accent-ink:#1a1210;--key:#2a2621;--key-hover:#363028;--focus:#7fb4dc;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.35rem;margin:0 0 4px;font-weight:600}
+.help{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.opt input{width:18px;height:18px;accent-color:var(--accent)}
+button{font:inherit;color:var(--ink);background:var(--key);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{background:var(--key-hover)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button[aria-pressed="false"].toggle{opacity:.8}
+textarea{display:block;width:100%;min-height:200px;resize:vertical;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);
+  font-family:"Segoe UI Historic","Noto Sans Old Turkic",sans-serif;font-size:36px;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+.status{color:var(--muted);font-size:.9rem;min-height:1.4em}
+.kb{margin-top:18px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.row{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.row.r2{padding:0 3%}.row.r3{padding:0 6%}
+.key{flex:1 1 0;max-width:68px;min-width:0;height:64px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;line-height:1.1}
+.key .lat{position:absolute;top:3px;left:5px;font-size:.7rem;color:var(--muted);font-family:system-ui,sans-serif}
+.key .big{font-family:"Segoe UI Historic","Noto Sans Old Turkic",sans-serif;font-size:1.7rem;margin-top:8px}
+.key .sh{position:absolute;top:3px;right:5px;font-size:.85rem;color:var(--muted);font-family:"Segoe UI Historic","Noto Sans Old Turkic",sans-serif}
+.key.shifted{background:var(--key-hover)}
+.key.wide{flex:2 1 0;max-width:150px;font-size:.9rem}
+.key.space{flex:6 1 0;max-width:420px}
+.caption{margin-top:8px;min-height:1.6em;text-align:center;color:var(--muted);font-size:.95rem}
+@media (max-width:560px){
+  textarea{font-size:28px;min-height:160px}
+  .row{gap:3px;margin-bottom:3px}
+  .key{height:52px}
+  .key .big{font-size:1.3rem;margin-top:10px}
+  .key .lat,.key .sh{font-size:.6rem}
+  .kb{padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Göktürk Yazı Editörü</h1>
+  <p class="help">Küçük harf = kalın ünsüz, Shift = ince ünsüz. Harfler kutu olarak görünüyorsa yazı tipi eksiktir: Windows 10/11 içinde "Segoe UI Historic" vardır; diğer sistemlerde "Noto Sans Old Turkic" yazı tipini kurun. Ctrl+Shift+G modu açar/kapatır.</p>
+
+  <div class="bar">
+    <button id="modeBtn" class="toggle" type="button" aria-pressed="true">Göktürk modu: Açık</button>
+    <label class="opt"><input type="checkbox" id="sepOpt"> Boşluk yerine ⁚ ayracı</label>
+  </div>
+
+  <textarea id="ta" dir="rtl" lang="otk" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Göktürk metin alanı" placeholder="Buraya yazın"></textarea>
+
+  <div class="actions">
+    <button id="copyBtn" class="primary" type="button">Kopyala</button>
+    <button id="clearBtn" type="button">Temizle</button>
+    <button id="dlBtn" type="button">İndir (.txt)</button>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="kb" id="kb" aria-label="Ekran klavyesi"></div>
+</div>
+
+<script>
+const KEYMAP = {
+ "_note": "Key = character the user's active layout produces (Turkish Q or US). Value = Unicode code point(s) to type. Lowercase = kalin (back-vowel) variant, Shift = ince (front-vowel) variant where a pair exists. Unlisted characters pass through unchanged.",
+ "map": {
+  "a": "10C00",
+  "A": "10C00",
+  "e": "10C00",
+  "E": "10C00",
+  "ı": "10C03",
+  "I": "10C03",
+  "i": "10C03",
+  "İ": "10C03",
+  "o": "10C06",
+  "O": "10C06",
+  "u": "10C06",
+  "U": "10C06",
+  "ö": "10C07",
+  "Ö": "10C07",
+  "ü": "10C07",
+  "Ü": "10C07",
+  "b": "10C09",
+  "B": "10C0B",
+  "d": "10C11",
+  "D": "10C13",
+  "g": "10C0D",
+  "G": "10C0F",
+  "ğ": "10C0D",
+  "Ğ": "10C0F",
+  "k": "10C34",
+  "K": "10C1A",
+  "l": "10C1E",
+  "L": "10C20",
+  "n": "10C23",
+  "N": "10C24",
+  "r": "10C3A",
+  "R": "10C3C",
+  "s": "10C3D",
+  "S": "10C3E",
+  "t": "10C43",
+  "T": "10C45",
+  "y": "10C16",
+  "Y": "10C18",
+  "c": "10C32",
+  "C": "10C31",
+  "ç": "10C32",
+  "Ç": "10C31",
+  "m": "10C22",
+  "M": "10C22",
+  "p": "10C2F",
+  "P": "10C30",
+  "z": "10C14",
+  "Z": "10C14",
+  "ş": "10C41",
+  "Ş": "10C3F",
+  "q": "10C38",
+  "Q": "10C1C",
+  "x": "10C36",
+  "X": "10C36",
+  "w": "10C2D",
+  "W": "10C2D",
+  "v": "10C26",
+  "V": "10C28",
+  "f": "10C21",
+  "F": "10C21",
+  "j": "10C2A",
+  "J": "10C2A",
+  "h": "10C47",
+  "H": "10C48",
+  ":": "205A"
+ },
+ "labels": {
+  "10C00": "a / e",
+  "10C03": "ı / i",
+  "10C06": "o / u",
+  "10C07": "ö / ü",
+  "10C09": "b (kalın)",
+  "10C0B": "b (ince)",
+  "10C11": "d (kalın)",
+  "10C13": "d (ince)",
+  "10C0D": "g / ğ (kalın)",
+  "10C0F": "g / ğ (ince)",
+  "10C34": "k (kalın, a/ı ile)",
+  "10C1A": "k (ince, e/i ile)",
+  "10C1E": "l (kalın)",
+  "10C20": "l (ince)",
+  "10C23": "n (kalın)",
+  "10C24": "n (ince)",
+  "10C3A": "r (kalın)",
+  "10C3C": "r (ince)",
+  "10C3D": "s (kalın)",
+  "10C3E": "s (ince)",
+  "10C43": "t (kalın)",
+  "10C45": "t (ince)",
+  "10C16": "y (kalın)",
+  "10C18": "y (ince)",
+  "10C32": "ç",
+  "10C31": "ıç / iç",
+  "10C22": "m",
+  "10C2F": "p",
+  "10C30": "op / up",
+  "10C14": "z",
+  "10C41": "ş",
+  "10C3F": "aş / ş (kalın)",
+  "10C38": "ok / uk / ko / ku",
+  "10C1C": "ök / ük / kö / kü",
+  "10C36": "ık / kı",
+  "10C2D": "ñ (ng)",
+  "10C26": "nt / nd",
+  "10C28": "nç",
+  "10C21": "lt / ld",
+  "10C2A": "ny",
+  "10C47": "ot / ut",
+  "10C48": "baş",
+  "205A": "⁚ kelime ayracı"
+ }
+};
+
+(function(){
+  "use strict";
+  const MAP = {}, LABELS = KEYMAP.labels;
+  for (const k in KEYMAP.map) MAP[k] = KEYMAP.map[k].split(/\s+/).map(h => String.fromCodePoint(parseInt(h, 16))).join("");
+  const SEP = "⁚";
+  const $ = id => document.getElementById(id);
+  const ta = $("ta"), modeBtn = $("modeBtn"), sepOpt = $("sepOpt"), statusEl = $("status"), kb = $("kb");
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  let modeOn = store.get("otk-mode") !== "0";
+  let sepOn = store.get("otk-sep") === "1";
+  let shiftOn = false;
+  let busy = false;
+
+  function say(msg){
+    statusEl.textContent = msg;
+    clearTimeout(say.t);
+    if (msg) say.t = setTimeout(() => { statusEl.textContent = ""; }, 1800);
+  }
+
+  function edit(text){
+    busy = true;
+    ta.focus();
+    let ok = false;
+    try { ok = document.execCommand(text === "" ? "delete" : "insertText", false, text); } catch (e) {}
+    if (!ok) {
+      const s = ta.selectionStart, e = ta.selectionEnd;
+      ta.setRangeText(text, s, e, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    busy = false;
+  }
+
+  function convert(str){
+    let out = "";
+    for (const ch of str) {
+      if (ch === " " && sepOn) out += SEP;
+      else if (modeOn && Object.prototype.hasOwnProperty.call(MAP, ch)) out += MAP[ch];
+      else out += ch;
+    }
+    return out;
+  }
+
+  function renderMode(){
+    modeBtn.textContent = "Göktürk modu: " + (modeOn ? "Açık" : "Kapalı");
+    modeBtn.setAttribute("aria-pressed", String(modeOn));
+    sepOpt.checked = sepOn;
+  }
+  function setMode(v){ modeOn = v; store.set("otk-mode", v ? "1" : "0"); renderMode(); }
+  modeBtn.addEventListener("click", () => { setMode(!modeOn); ta.focus(); });
+  sepOpt.addEventListener("change", () => { sepOn = sepOpt.checked; store.set("otk-sep", sepOn ? "1" : "0"); ta.focus(); });
+
+  const isHi = c => c >= 0xD800 && c <= 0xDBFF, isLo = c => c >= 0xDC00 && c <= 0xDFFF;
+
+  ta.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === "KeyG") { e.preventDefault(); setMode(!modeOn); return; }
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
+    if (s === en && e.key === "Backspace" && s >= 2 && isLo(v.charCodeAt(s - 1)) && isHi(v.charCodeAt(s - 2))) {
+      e.preventDefault(); ta.setSelectionRange(s - 2, s); edit(""); return;
+    }
+    if (s === en && e.key === "Delete" && s + 2 <= v.length && isHi(v.charCodeAt(s)) && isLo(v.charCodeAt(s + 1))) {
+      e.preventDefault(); ta.setSelectionRange(s, s + 2); edit(""); return;
+    }
+    if (e.key.length === 0 || [...e.key].length !== 1) return;
+    if (e.key === " " && sepOn) { e.preventDefault(); edit(SEP); return; }
+    if (modeOn && Object.prototype.hasOwnProperty.call(MAP, e.key)) { e.preventDefault(); edit(MAP[e.key]); }
+  });
+
+  // Mobile keyboards: keydown says "Unidentified", so convert at beforeinput / input / compositionend.
+  ta.addEventListener("beforeinput", e => {
+    if (busy || e.isComposing || e.inputType !== "insertText" || !e.data) return;
+    const c = convert(e.data);
+    if (c !== e.data && e.cancelable) { e.preventDefault(); edit(c); }
+  });
+  function fixup(data){
+    if (busy || !data) return;
+    const c = convert(data);
+    if (c === data) return;
+    const p = ta.selectionStart;
+    if (p !== ta.selectionEnd || ta.value.slice(p - data.length, p) !== data) return;
+    ta.setSelectionRange(p - data.length, p);
+    edit(c);
+  }
+  ta.addEventListener("input", e => { if (!busy && !e.isComposing && e.inputType === "insertText") fixup(e.data); save(); });
+  ta.addEventListener("compositionend", e => fixup(e.data));
+
+  function save(){ store.set("otk-text", ta.value); }
+  ta.value = store.get("otk-text") || "";
+
+  // On-screen keyboard
+  const ROWS = ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"];
+  const keyEls = [];
+  function labelFor(ch){
+    const g = MAP[ch];
+    if (!g) return "";
+    const hex = [...g].map(c => c.codePointAt(0).toString(16).toUpperCase()).join(" ");
+    return LABELS[hex] || "";
+  }
+  ROWS.forEach((r, i) => {
+    const row = document.createElement("div");
+    row.className = "row r" + (i + 1);
+    for (const lo of r) {
+      const up = lo.toLocaleUpperCase("tr");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "key";
+      const small = document.createElement("span"); small.className = "lat"; small.textContent = lo;
+      const big = document.createElement("span"); big.className = "big"; big.textContent = MAP[lo] || lo;
+      b.append(small, big);
+      if (MAP[up] && MAP[up] !== MAP[lo]) { const sh = document.createElement("span"); sh.className = "sh"; sh.textContent = MAP[up]; b.append(sh); }
+      b.dataset.lo = lo; b.dataset.up = up;
+      keyEls.push(b);
+      row.append(b);
+    }
+    kb.append(row);
+  });
+  const last = document.createElement("div"); last.className = "row";
+  const mk = (txt, cls, label) => { const b = document.createElement("button"); b.type = "button"; b.className = "key " + cls; b.textContent = txt; b.title = label; b.setAttribute("aria-label", label); return b; };
+  const shiftB = mk("Shift (ince)", "wide", "Shift: ince ünsüz");
+  const sepB = mk(SEP, "", "⁚ kelime ayracı");
+  const spaceB = mk("Boşluk", "space", "Boşluk");
+  const bsB = mk("Sil", "wide", "Geri sil");
+  last.append(shiftB, sepB, spaceB, bsB);
+  kb.append(last);
+  const cap = document.createElement("div"); cap.className = "caption"; cap.id = "caption";
+  cap.textContent = "Bir tuşun üzerine gelin: Türkçe açıklaması burada görünür.";
+  kb.append(cap);
+
+  function setShift(v){ shiftOn = v; shiftB.classList.toggle("shifted", v); shiftB.setAttribute("aria-pressed", String(v)); }
+  function typeKey(b){
+    const ch = shiftOn ? b.dataset.up : b.dataset.lo;
+    edit(MAP[ch] || ch);
+    setShift(false);
+  }
+  function describe(b){
+    const lo = b.dataset.lo, up = b.dataset.up;
+    const parts = [lo + ": " + (labelFor(lo) || "-")];
+    if (MAP[up] && MAP[up] !== MAP[lo]) parts.push("Shift+" + lo + ": " + (labelFor(up) || "-"));
+    return parts.join("   |   ");
+  }
+  keyEls.forEach(b => { b.title = describe(b); });
+  kb.addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
+  kb.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b === shiftB) setShift(!shiftOn);
+    else if (b === sepB) edit(SEP);
+    else if (b === spaceB) edit(sepOn ? SEP : " ");
+    else if (b === bsB) {
+      ta.focus();
+      const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
+      if (s === en && s >= 2 && isLo(v.charCodeAt(s - 1)) && isHi(v.charCodeAt(s - 2))) ta.setSelectionRange(s - 2, s);
+      else if (s === en && s >= 1) ta.setSelectionRange(s - 1, s);
+      edit("");
+    }
+    else typeKey(b);
+  });
+  function showCap(e){ const b = e.target.closest && e.target.closest(".key"); if (b && b.dataset.lo) cap.textContent = describe(b); }
+  kb.addEventListener("mouseover", showCap);
+  kb.addEventListener("focusin", showCap);
+  kb.addEventListener("touchstart", showCap, { passive: true });
+
+  // Actions
+  $("copyBtn").addEventListener("click", async () => {
+    const t = ta.value;
+    let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+    if (!ok) {
+      ta.focus(); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.setSelectionRange(t.length, t.length);
+    }
+    say(ok ? "Kopyalandı" : "Kopyalanamadı, metni elle seçip kopyalayın");
+  });
+  $("clearBtn").addEventListener("click", () => {
+    ta.focus(); ta.select(); edit("");
+    if (ta.value) { ta.value = ""; }
+    save();
+  });
+  $("dlBtn").addEventListener("click", () => {
+    const blob = new Blob(["﻿", ta.value], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "gokturk.txt";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  renderMode();
+  window.otk = { MAP, edit, convert, ta, setMode, isOn: () => modeOn };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Göktürk Klavye Tablosu</title>
+<style>
+@page { size: A4; margin: 10mm; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px; background: #fff; color: #1a1a1a;
+  font-family: "Segoe UI Historic", "Noto Sans Old Turkic", sans-serif;
+}
+h1 { font-size: 20pt; margin: 0 0 2mm; }
+.ust { font-size: 9pt; color: #555; margin: 0 0 4mm; line-height: 1.4; }
+.izgara { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; }
+.kart { border: 0.3mm solid #999; border-radius: 2mm; padding: 2mm; text-align: center; break-inside: avoid; }
+.harf { font-size: 30pt; line-height: 1.15; }
+.ad { font-size: 8pt; margin-top: 1mm; }
+.tus { font-size: 8pt; color: #555; margin-top: 1mm; }
+.kod { font-size: 7pt; color: #777; }
+@media (max-width: 600px) { .izgara { grid-template-columns: repeat(2, 1fr); } }
+@media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+<h1>Göktürk Klavye Tablosu</h1>
+<p class="ust">Küçük harf: kalın ünsüz. Shift ile: ince ünsüz. Ünlülerde (a/e, ı/i, o/u, ö/ü) Shift fark yaratmaz. : tuşu ⁚ kelime ayracıdır.</p>
+<div class="izgara">
+<div class="kart"><div class="harf">𐰀</div><div class="ad">a / e</div><div class="tus">Tuş: a, e · Shift: A, E</div><div class="kod">U+10C00</div></div>
+<div class="kart"><div class="harf">𐰃</div><div class="ad">ı / i</div><div class="tus">Tuş: ı, i · Shift: I, İ</div><div class="kod">U+10C03</div></div>
+<div class="kart"><div class="harf">𐰆</div><div class="ad">o / u</div><div class="tus">Tuş: o, u · Shift: O, U</div><div class="kod">U+10C06</div></div>
+<div class="kart"><div class="harf">𐰇</div><div class="ad">ö / ü</div><div class="tus">Tuş: ö, ü · Shift: Ö, Ü</div><div class="kod">U+10C07</div></div>
+<div class="kart"><div class="harf">𐰉</div><div class="ad">b (kalın)</div><div class="tus">Tuş: b</div><div class="kod">U+10C09</div></div>
+<div class="kart"><div class="harf">𐰋</div><div class="ad">b (ince)</div><div class="tus">Shift: B</div><div class="kod">U+10C0B</div></div>
+<div class="kart"><div class="harf">𐰑</div><div class="ad">d (kalın)</div><div class="tus">Tuş: d</div><div class="kod">U+10C11</div></div>
+<div class="kart"><div class="harf">𐰓</div><div class="ad">d (ince)</div><div class="tus">Shift: D</div><div class="kod">U+10C13</div></div>
+<div class="kart"><div class="harf">𐰍</div><div class="ad">g / ğ (kalın)</div><div class="tus">Tuş: g, ğ</div><div class="kod">U+10C0D</div></div>
+<div class="kart"><div class="harf">𐰏</div><div class="ad">g / ğ (ince)</div><div class="tus">Shift: G, Ğ</div><div class="kod">U+10C0F</div></div>
+<div class="kart"><div class="harf">𐰴</div><div class="ad">k (kalın, a/ı ile)</div><div class="tus">Tuş: k</div><div class="kod">U+10C34</div></div>
+<div class="kart"><div class="harf">𐰚</div><div class="ad">k (ince, e/i ile)</div><div class="tus">Shift: K</div><div class="kod">U+10C1A</div></div>
+<div class="kart"><div class="harf">𐰞</div><div class="ad">l (kalın)</div><div class="tus">Tuş: l</div><div class="kod">U+10C1E</div></div>
+<div class="kart"><div class="harf">𐰠</div><div class="ad">l (ince)</div><div class="tus">Shift: L</div><div class="kod">U+10C20</div></div>
+<div class="kart"><div class="harf">𐰣</div><div class="ad">n (kalın)</div><div class="tus">Tuş: n</div><div class="kod">U+10C23</div></div>
+<div class="kart"><div class="harf">𐰤</div><div class="ad">n (ince)</div><div class="tus">Shift: N</div><div class="kod">U+10C24</div></div>
+<div class="kart"><div class="harf">𐰺</div><div class="ad">r (kalın)</div><div class="tus">Tuş: r</div><div class="kod">U+10C3A</div></div>
+<div class="kart"><div class="harf">𐰼</div><div class="ad">r (ince)</div><div class="tus">Shift: R</div><div class="kod">U+10C3C</div></div>
+<div class="kart"><div class="harf">𐰽</div><div class="ad">s (kalın)</div><div class="tus">Tuş: s</div><div class="kod">U+10C3D</div></div>
+<div class="kart"><div class="harf">𐰾</div><div class="ad">s (ince)</div><div class="tus">Shift: S</div><div class="kod">U+10C3E</div></div>
+<div class="kart"><div class="harf">𐱃</div><div class="ad">t (kalın)</div><div class="tus">Tuş: t</div><div class="kod">U+10C43</div></div>
+<div class="kart"><div class="harf">𐱅</div><div class="ad">t (ince)</div><div class="tus">Shift: T</div><div class="kod">U+10C45</div></div>
+<div class="kart"><div class="harf">𐰖</div><div class="ad">y (kalın)</div><div class="tus">Tuş: y</div><div class="kod">U+10C16</div></div>
+<div class="kart"><div class="harf">𐰘</div><div class="ad">y (ince)</div><div class="tus">Shift: Y</div><div class="kod">U+10C18</div></div>
+<div class="kart"><div class="harf">𐰲</div><div class="ad">ç</div><div class="tus">Tuş: c, ç</div><div class="kod">U+10C32</div></div>
+<div class="kart"><div class="harf">𐰱</div><div class="ad">ıç / iç</div><div class="tus">Shift: C, Ç</div><div class="kod">U+10C31</div></div>
+<div class="kart"><div class="harf">𐰢</div><div class="ad">m</div><div class="tus">Tuş: m · Shift: M</div><div class="kod">U+10C22</div></div>
+<div class="kart"><div class="harf">𐰯</div><div class="ad">p</div><div class="tus">Tuş: p</div><div class="kod">U+10C2F</div></div>
+<div class="kart"><div class="harf">𐰰</div><div class="ad">op / up</div><div class="tus">Shift: P</div><div class="kod">U+10C30</div></div>
+<div class="kart"><div class="harf">𐰔</div><div class="ad">z</div><div class="tus">Tuş: z · Shift: Z</div><div class="kod">U+10C14</div></div>
+<div class="kart"><div class="harf">𐱁</div><div class="ad">ş</div><div class="tus">Tuş: ş</div><div class="kod">U+10C41</div></div>
+<div class="kart"><div class="harf">𐰿</div><div class="ad">aş / ş (kalın)</div><div class="tus">Shift: Ş</div><div class="kod">U+10C3F</div></div>
+<div class="kart"><div class="harf">𐰸</div><div class="ad">ok / uk / ko / ku</div><div class="tus">Tuş: q</div><div class="kod">U+10C38</div></div>
+<div class="kart"><div class="harf">𐰜</div><div class="ad">ök / ük / kö / kü</div><div class="tus">Shift: Q</div><div class="kod">U+10C1C</div></div>
+<div class="kart"><div class="harf">𐰶</div><div class="ad">ık / kı</div><div class="tus">Tuş: x · Shift: X</div><div class="kod">U+10C36</div></div>
+<div class="kart"><div class="harf">𐰭</div><div class="ad">ñ (ng)</div><div class="tus">Tuş: w · Shift: W</div><div class="kod">U+10C2D</div></div>
+<div class="kart"><div class="harf">𐰦</div><div class="ad">nt / nd</div><div class="tus">Tuş: v</div><div class="kod">U+10C26</div></div>
+<div class="kart"><div class="harf">𐰨</div><div class="ad">nç</div><div class="tus">Shift: V</div><div class="kod">U+10C28</div></div>
+<div class="kart"><div class="harf">𐰡</div><div class="ad">lt / ld</div><div class="tus">Tuş: f · Shift: F</div><div class="kod">U+10C21</div></div>
+<div class="kart"><div class="harf">𐰪</div><div class="ad">ny</div><div class="tus">Tuş: j · Shift: J</div><div class="kod">U+10C2A</div></div>
+<div class="kart"><div class="harf">𐱇</div><div class="ad">ot / ut</div><div class="tus">Tuş: h</div><div class="kod">U+10C47</div></div>
+<div class="kart"><div class="harf">𐱈</div><div class="ad">baş</div><div class="tus">Shift: H</div><div class="kod">U+10C48</div></div>
+<div class="kart"><div class="harf">⁚</div><div class="ad">⁚ kelime ayracı</div><div class="tus">Tuş: :</div><div class="kod">U+205A</div></div>
+</div>
+</body>
+</html>
